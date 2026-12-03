@@ -1,284 +1,153 @@
-0 / 8 Ready
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Apex Adventure Moto | Client & Guide Portal</title>
+  <meta name="theme-color" content="#0f172a" />
+  <link rel="stylesheet" href="https://unpkg.com" />
+  <script src="https://unpkg.com"></script>
+  <script src="https://jsdelivr.net"></script>
+  <script src="https://tailwindcss.com"></script>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #0f172a; color: #f8fafc; }
+    #map { height: 380px; width: 100%; border-radius: 0.75rem; z-index: 1; }
+    .rally-card { border-left: 6px solid #f59e0b; }
+    .tab-active { background: #ea580c; color: #fff; font-weight: 700; }
+  </style>
+</head>
+<body class="pb-20">
 
-Emergency Medical & NSW Waiver (s 5M)
+<header class="bg-slate-900 border-b border-slate-800 sticky top-0 z-50 px-4 py-3 flex justify-between items-center">
+  <div>
+    <h1 class="text-lg font-extrabold tracking-tight text-orange-500">APEX ADV MOTO</h1>
+    <p class="text-[11px] text-slate-400">Watagans &bull; Wollemi &bull; Capertee &bull; Turon</p>
+  </div>
+  <div class="flex bg-slate-800 p-1 rounded-lg text-xs">
+    <button id="btnClientMode" onclick="switchMode('client')" class="px-3 py-1.5 rounded-md tab-active">Rider Portal</button>
+    <button id="btnGuideMode" onclick="switchMode('guide')" class="px-3 py-1.5 rounded-md text-slate-300">Guide Ops</button>
+  </div>
+</header>
 
+<div class="bg-amber-950/80 border-b border-amber-700/60 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+  <div class="flex items-center gap-2">
+    <span class="inline-block w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse"></span>
+    <span><strong>NSW RFS Alert Radius:</strong> <span id="rfsRadiusLabel" class="text-amber-300 font-bold">50 km</span> &mdash; <span id="rfsStatus">Monitoring live feed...</span></span>
+  </div>
+  <div class="flex items-center gap-3">
+    <input type="range" min="10" max="150" value="50" oninput="updateRfsRadius(this.value)" class="w-24 accent-orange-500" />
+    <a href="https://nsw.gov.au" target="_blank" class="bg-amber-600 hover:bg-amber-500 text-white px-2.5 py-1 rounded font-semibold">RFS Map &#8599;</a>
+  </div>
+</div>
 
+<main id="clientSection" class="max-w-3xl mx-auto p-4 space-y-5">
+  <nav class="grid grid-cols-5 gap-1 bg-slate-800 p-1 rounded-xl text-xs text-center">
+    <button onclick="showClientTab('book')" id="ct-book" class="py-2 rounded-lg tab-active">Book</button>
+    <button onclick="showClientTab('nav')" id="ct-nav" class="py-2 rounded-lg">Nav/Rally</button>
+    <button onclick="showClientTab('check')" id="ct-check" class="py-2 rounded-lg">Scrutineer</button>
+    <button onclick="showClientTab('waiver')" id="ct-waiver" class="py-2 rounded-lg">Waiver</button>
+    <button onclick="showClientTab('photos')" id="ct-photos" class="py-2 rounded-lg">Photos</button>
+  </nav>
 
+  <section id="c-book" class="bg-slate-800/80 border border-slate-700 rounded-xl p-4 space-y-4">
+    <h2 class="text-base font-bold text-orange-400">1. Reserve Your Spot ($550/day + GST)</h2>
+    <div class="grid sm:grid-cols-2 gap-3 text-sm">
+      <div>
+        <label class="block text-xs text-slate-400 mb-1">Select Tour Departure</label>
+        <select id="tourSelect" onchange="calcPrice()" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5">
+          <option value="5">Watagans to Turon 5-Day &mdash; $2,750</option>
+          <option value="3">Wollemi &amp; Capertee 3-Day &mdash; $1,650</option>
+          <option value="7">Great Dividing Range 7-Day &mdash; $3,850</option>
+        </select>
+      </div>
+      <div>
+        <label class="block text-xs text-slate-400 mb-1">Full Name (As per Licence)</label>
+        <input id="bkName" type="text" placeholder="e.g. Liam Vance" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5" />
+      </div>
+      <div>
+        <label class="block text-xs text-slate-400 mb-1">Email</label>
+        <input id="bkEmail" type="email" placeholder="liam@example.com.au" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5" />
+      </div>
+      <div>
+        <label class="block text-xs text-slate-400 mb-1">Mobile Phone</label>
+        <input id="bkPhone" type="tel" placeholder="0400 000 000" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5" />
+      </div>
+      <div>
+        <label class="block text-xs text-slate-400 mb-1">BYO Bike Make &amp; Model</label>
+        <input id="bkBike" type="text" placeholder="e.g. Yamaha Tenere 700" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5" />
+      </div>
+      <div>
+        <label class="block text-xs text-slate-400 mb-1">Rego Plate &amp; Licence #</label>
+        <input id="bkRego" type="text" placeholder="Rego: ABC12 / Lic: 12345678" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5" />
+      </div>
+    </div>
 
-Blood Type (If known)
-O+O-A+A-B+B-AB+AB-
+    <div class="bg-slate-900/90 p-3 rounded-lg space-y-2 text-xs">
+      <p class="font-bold text-slate-300">Optional Trip Upgrades:</p>
+      <label class="flex items-center justify-between"><span class="flex items-center gap-2"><input type="checkbox" id="upgRoom" onchange="calcPrice()" class="accent-orange-500"> Private Single Pub/Hotel Room (+$95/night)</span><span class="text-slate-400">+$380</span></label>
+      <label class="flex items-center justify-between"><span class="flex items-center gap-2"><input type="checkbox" id="upgBike" onchange="calcPrice()" class="accent-orange-500"> Adventure Rental Bike Fleet (+$220/day)</span><span class="text-slate-400">+$1,100</span></label>
+      <label class="flex items-center justify-between"><span class="flex items-center gap-2"><input type="checkbox" id="upgSat" onchange="calcPrice()" class="accent-orange-500"> Garmin inReach Mini 2 Hire (+$15/day)</span><span class="text-slate-400">+$75</span></label>
+    </div>
 
+    <div class="flex items-center justify-between bg-slate-950 p-3 rounded-lg border border-slate-700">
+      <div>
+        <p class="text-xs text-slate-400">Estimated Total (inc. 10% GST)</p>
+        <p id="totalQuote" class="text-xl font-extrabold text-emerald-400">$3,025.00 AUD</p>
+      </div>
+      <button onclick="submitBooking()" class="bg-orange-600 hover:bg-orange-500 text-white font-bold px-5 py-2.5 rounded-lg text-sm">Confirm Booking</button>
+    </div>
+    <p id="bkFeedback" class="text-xs text-emerald-400 hidden"></p>
+  </section>
 
+  <section id="c-nav" class="hidden space-y-4">
+    <div class="bg-slate-800/80 border border-slate-700 rounded-xl p-4 space-y-3">
+      <div class="flex flex-wrap justify-between items-center gap-2">
+        <h2 class="text-base font-bold text-orange-400">NSW SIX Maps &amp; Rally Roadbook</h2>
+        <div class="flex gap-2 text-xs">
+          <button onclick="toggleNavView('map')" id="btnMapMode" class="px-3 py-1.5 rounded bg-orange-600 font-bold">Top-Down Map</button>
+          <button onclick="toggleNavView('rally')" id="btnRallyMode" class="px-3 py-1.5 rounded bg-slate-700">Rally Scroll</button>
+        </div>
+      </div>
 
+      <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-900 p-2.5 rounded-lg text-xs">
+        <label class="cursor-pointer bg-slate-700 hover:bg-slate-600 px-3 py-1.5 rounded font-semibold">
+          Upload Custom .GPX <input type="file" accept=".gpx" onchange="handleGpxUpload(event)" class="hidden" />
+        </label>
+        <span id="gpxStatus" class="text-slate-400">Loaded: Official Watagans&ndash;Turon Master Track</span>
+        <button onclick="downloadSampleGpx()" class="text-orange-400 underline font-semibold">Download Tour .GPX</button>
+      </div>
 
-NSW Civil Liability Act 2002 (s 5M) Risk Warning:
-Off-road and on-road motorcycling across Watagans SF, Wollemi NP, Capertee, and Turon NP carries inherent risks including collisions, logging trucks, wildlife, creek crossings, and remote medical evacuation delays. I agree to maintain 0.00 BAC during riding hours and wear full AS/NZS 1698 / ECE protective gear.
- I accept the NSW Risk Warning, Release & Indemnity Waiver.
-Sign & Submit Medical/Waiver
-Lads' Trail Photo Wall
+      <div id="mapContainer">
+        <div id="map"></div>
+        <p class="text-[11px] text-slate-400 mt-1.5">Map Layer: NSW Spatial Services (SIX Maps) Topographic + OpenTopo fallback.</p>
+      </div>
 
+      <div id="rallyContainer" class="hidden space-y-3">
+        <div class="flex justify-between items-center bg-black p-3 rounded-lg border border-slate-700">
+          <div>
+            <p class="text-[10px] uppercase tracking-wider text-slate-400">Trip Odometer</p>
+            <p id="rallyOdo" class="text-2xl font-mono font-extrabold text-amber-400">0.0 km</p>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="stepRally(-1)" class="bg-slate-800 px-3 py-2 rounded font-bold text-sm">Prev</button>
+            <button onclick="stepRally(1)" class="bg-amber-600 text-black px-4 py-2 rounded font-extrabold text-sm">Next WP</button>
+          </div>
+        </div>
+        <div id="rallyList" class="space-y-2 max-h-96 overflow-y-auto"></div>
+      </div>
+    </div>
+  </section>
 
-📸 Post Trail Photo 
-🚨 Emergency Action Card (Offline Cached)
-000 / 112 / inReach SOS
-1. STOP & PROTECT: Marshals 100m up/down track. Kill ignitions. DO NOT remove helmet unless airway blocked.
-UHF Ch 15 (Group) | Ch 40 (Watagans Logging Trucks) | NPWS: 1300 072 757 | Forestry: 1300 655 687.
-Wyong (Watagans) • Windsor/Singleton (Wollemi) • Rylstone MPS (Capertee) • Bathurst Base (Turon).
-Drop / Edit Field Map POI
+  <section id="c-check" class="hidden bg-slate-800/80 border border-slate-700 rounded-xl p-4 space-y-3">
+    <div class="flex justify-between items-center">
+      <h2 class="text-base font-bold text-orange-400">BYO Bike &amp; PPE Scrutineering</h2>
+      <span id="checkProgress" class="text-xs font-bold bg-slate-900 px-2.5 py-1 rounded text-amber-400">0 / 8 Ready</span>
+    </div>
+    <div id="checklistItems" class="space-y-2 text-sm"></div>
+  </section>
 
-
-
-HazardHLZWater CrossingFuelPub/Camp
-
-
-
-
-Save Pin to Live Map
-Guide Shift Logger & Availability
-
-
-
-
-On Tour (Logged)AvailableUnavailable
-
-
-
-Log Shift / Availability
-
-
-let waypoints = [
-{ title: 'Watagans HQ & Air-Down', category: 'Rally', lat: -33.0125, lng: 151.3980, dist_km: 0.0, cap_deg: 285, notes: 'Drop tyres to 22 PSI. Scan UHF Ch 40 for logging trucks.' },
-{ title: 'Heaton Lookout Clay Descent', category: 'Hazard', lat: -32.9810, lng: 151.3650, dist_km: 18.4, cap_deg: 310, notes: 'Steep shale/clay ruts. Lead guide scouts if wet.' },
-{ title: 'Colo Heights Fuel & Regroup', category: 'Fuel', lat: -33.3665, lng: 150.7085, dist_km: 112.0, cap_deg: 295, notes: 'Last fuel before Putty Rd / Wollemi north transit.' },
-{ title: 'Capertee Valley Floor HLZ', category: 'HLZ', lat: -33.1480, lng: 149.9820, dist_km: 215.5, cap_deg: 260, notes: 'Open flat paddock 50x50m. Royal Hotel 4km north.' },
-{ title: 'Turon River Crossing #1', category: 'Water Crossing', lat: -33.0815, lng: 149.6940, dist_km: 278.0, cap_deg: 240, notes: 'Check flow & depth. Slippery mossy rocks.' }
-];
-let rallyIdx = 0;
-let map, markerLayer;
-const scrutineerTasks = [
-'Full unrestricted motorcycle licence & current road registration',
-'Comprehensive bike insurance (unsealed roads) + Ambulance cover',
-'Adventure/knobby tyres with minimum 80% tread remaining',
-'Heavy-duty 4mm tubes fitted + 1x front & 1x rear spare tube packed',
-'Chain, sprockets, brake pads (>50%) & fluids inspected leak-free',
-'AS/NZS 1698 or ECE 22.05/06 helmet + goggles/visor',
-'CE-armoured jacket & pants + over-ankle adventure/MX boots',
-'Hydration pack (min 2L) + 0°C sleeping bag for Capertee/Turon nights'
-];
-window.onload = () => {
-renderChecklist();
-renderRallyList();
-fetchRfsAlerts();
-loadSupabaseData();
-};
-function switchMode(mode) {
-document.getElementById('clientSection').classList.toggle('hidden', mode !== 'client');
-document.getElementById('guideSection').classList.toggle('hidden', mode !== 'guide');
-document.getElementById('btnClientMode').className = mode === 'client' ? 'px-3 py-1.5 rounded-md tab-active' : 'px-3 py-1.5 rounded-md text-slate-300';
-document.getElementById('btnGuideMode').className = mode === 'guide' ? 'px-3 py-1.5 rounded-md tab-active' : 'px-3 py-1.5 rounded-md text-slate-300';
-}
-function showClientTab(tab) {
-['book','nav','check','waiver','photos'].forEach(t => {
-document.getElementById('c-' + t).classList.toggle('hidden', t !== tab);
-document.getElementById('ct-' + t).classList.toggle('tab-active', t === tab);
-});
-if (tab === 'nav') setTimeout(initMap, 100);
-}
-function calcPrice() {
-const days = parseInt(document.getElementById('tourSelect').value);
-let sub = days * 550;
-if (document.getElementById('upgRoom').checked) sub += (days - 1) * 95;
-if (document.getElementById('upgBike').checked) sub += days * 220;
-if (document.getElementById('upgSat').checked) sub += days * 15;
-const total = (sub * 1.10).toFixed(2);
-document.getElementById('totalQuote').innerText = $${Number(total).toLocaleString()} AUD;
-return total;
-}
-async function submitBooking() {
-const payload = {
-rider_name: document.getElementById('bkName').value,
-rider_email: document.getElementById('bkEmail').value,
-rider_phone: document.getElementById('bkPhone').value,
-bike_model: document.getElementById('bkBike').value,
-bike_rego: document.getElementById('bkRego').value,
-upgrade_single_room: document.getElementById('upgRoom').checked,
-upgrade_rental_bike: document.getElementById('upgBike').checked,
-upgrade_sat_tracker: document.getElementById('upgSat').checked,
-total_aud: calcPrice()
-};
-if (!payload.rider_name) return alert('Please enter your name.');
-if (db) await db.from('bookings').insert([payload]);
-const fb = document.getElementById('bkFeedback');
-fb.innerText = ✅ Booking reserved for ${payload.rider_name}! Check your email for Stripe deposit link & GPX pack.;
-fb.classList.remove('hidden');
-}
-function initMap() {
-if (!map) {
-map = L.map('map').setView([-33.12, 150.55], 8);
-const sixMaps = L.tileLayer('nsw.gov.au{z}/{y}/{x}', {
-attribution: '© NSW Spatial Services (SIX Maps)', maxZoom: 16
-});
-const openTopo = L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', { maxZoom: 16 });
-sixMaps.on('tileerror', () => { if (!map.hasLayer(openTopo)) openTopo.addTo(map); });
-sixMaps.addTo(map);
-markerLayer = L.layerGroup().addTo(map);
-}
-map.invalidateSize();
-drawWaypoints();
-}
-function drawWaypoints() {
-if (!markerLayer) return;
-markerLayer.clearLayers();
-const latlngs = [];
-waypoints.forEach(w => {
-latlngs.push([w.lat, w.lng]);
-L.marker([w.lat, w.lng]).addTo(markerLayer).bindPopup(<b>${w.title}</b> (${w.category})<br>${w.notes});
-});
-if (latlngs.length > 1) L.polyline(latlngs, { color: '#ea580c', weight: 4 }).addTo(markerLayer);
-}
-function toggleNavView(v) {
-document.getElementById('mapContainer').classList.toggle('hidden', v !== 'map');
-document.getElementById('rallyContainer').classList.toggle('hidden', v !== 'rally');
-document.getElementById('btnMapMode').className = v === 'map' ? 'px-3 py-1.5 rounded bg-orange-600 font-bold' : 'px-3 py-1.5 rounded bg-slate-700';
-document.getElementById('btnRallyMode').className = v === 'rally' ? 'px-3 py-1.5 rounded bg-orange-600 font-bold' : 'px-3 py-1.5 rounded bg-slate-700';
-if (v === 'map' && map) setTimeout(() => map.invalidateSize(), 50);
-}
-function renderRallyList() {
-const el = document.getElementById('rallyList');
-el.innerHTML = waypoints.map((w, i) => `
-
-
-${w.dist_km.toFixed(1)} km
-CAP \({w.cap_deg}° •\){w.category}
-${w.title}
-${w.notes}
-`).join('');
-if (waypoints[rallyIdx]) document.getElementById('rallyOdo').innerText = waypoints[rallyIdx].dist_km.toFixed(1) + ' km';
-}
-function stepRally(dir) {
-rallyIdx = Math.max(0, Math.min(waypoints.length - 1, rallyIdx + dir));
-renderRallyList();
-}
-function handleGpxUpload(e) {
-const file = e.target.files;
-if (!file) return;
-const reader = new FileReader();
-reader.onload = (ev) => {
-const xml = new DOMParser().parseFromString(ev.target.result, 'text/xml');
-const pts = Array.from(xml.querySelectorAll('trkpt, wpt')).map(p => [parseFloat(p.getAttribute('lat')), parseFloat(p.getAttribute('lon'))]);
-if (pts.length && map) {
-L.polyline(pts, { color: '#10b981', weight: 4 }).addTo(markerLayer);
-map.fitBounds(pts);
-document.getElementById('gpxStatus').innerText = Loaded: ${file.name} (${pts.length} pts);
-}
-};
-reader.readAsText(file);
-}
-function downloadSampleGpx() {
-const gpx = <?xml version="1.0" encoding="UTF-8"?><gpx version="1.1" creator="APEX ADV MOTO"><trk><name>Watagans to Turon</name><trkseg> +
-waypoints.map(w => <trkpt lat="${w.lat}" lon="${w.lng}"><name>${w.title}</name></trkpt>).join('') + </trkseg></trk></gpx>;
-const a = document.createElement('a');
-a.href = URL.createObjectURL(new Blob([gpx], { type: 'application/gpx+xml' }));
-a.download = 'Apex_Watagans_Turon_Tour.gpx';
-a.click();
-}
-let rfsIncidents = [];
-async function fetchRfsAlerts() {
-try {
-const res = await fetch('nsw.gov.au');
-const data = await res.json();
-rfsIncidents = data.features || [];
-updateRfsRadius(50);
-} catch {
-document.getElementById('rfsStatus').innerText = 'Tap RFS Map to verify live NSW fire feed';
-}
-}
-function updateRfsRadius(km) {
-document.getElementById('rfsRadiusLabel').innerText = km + ' km';
-const near = rfsIncidents.filter(f => {
-if (!f.geometry || !f.geometry.coordinates) return false;
-const [lng, lat] = f.geometry.coordinates;
-const d = Math.hypot((lat - (-33.12)) * 111, (lng - 150.55) * 93);
-return d <= km;
-});
-document.getElementById('rfsStatus').innerHTML = near.length
-? <span class="text-red-400 font-bold">⚠️ ${near.length} active RFS incident(s) within ${km}km!</span>
-: <span class="text-emerald-400">Clear — 0 major incidents within ${km}km</span>;
-}
-function renderChecklist() {
-const box = document.getElementById('checklistItems');
-box.innerHTML = scrutineerTasks.map(t => `
-`).join('');
-}
-function updateCheckCount() {
-const done = document.querySelectorAll('.scrut-chk:checked').length;
-document.getElementById('checkProgress').innerText = ${done} / ${scrutineerTasks.length} Ready;
-}
-async function submitWaiver() {
-if (!document.getElementById('wvAgree').checked) return alert('Please tick the NSW Waiver agreement box.');
-const payload = {
-rider_name: document.getElementById('wvName').value,
-emergency_contact: document.getElementById('wvIce').value,
-blood_type: document.getElementById('wvBlood').value,
-dietary_notes: document.getElementById('wvDiet').value,
-medical_conditions: document.getElementById('wvMed').value,
-signature_data: 'SIGNED_ELECTRONICALLY_' + new Date().toISOString()
-};
-if (db) await db.from('waivers_medical').insert([payload]);
-const fb = document.getElementById('wvFeedback');
-fb.innerText = '✅ Medical disclosure & NSW Waiver recorded for Guide Emergency Hub.';
-fb.classList.remove('hidden');
-}
-async function uploadTrailPhoto(e) {
-const file = e.target.files;
-if (!file) return;
-const reader = new FileReader();
-reader.onload = async (ev) => {
-const item = {
-rider_name: document.getElementById('phRider').value || 'Rider',
-location_tag: document.getElementById('phLoc').value || 'NSW High Country',
-image_base64: ev.target.result
-};
-if (db) await db.from('trip_photos').insert([item]);
-renderPhotoCard(item);
-};
-reader.readAsDataURL(file);
-}
-function renderPhotoCard(p) {
-const grid = document.getElementById('photoGrid');
-grid.insertAdjacentHTML('afterbegin', <div class="bg-slate-900 rounded-lg overflow-hidden border border-slate-700"> <img src="${p.image_base64}" class="w-full h-44 object-cover" /> <div class="p-2 text-xs flex justify-between"><span class="font-bold text-orange-400">${p.location_tag}</span><span class="text-slate-400">by ${p.rider_name}</span></div> </div>);
-}
-async function addGuidePoi() {
-const poi = {
-title: document.getElementById('poiTitle').value,
-category: document.getElementById('poiCat').value,
-lat: parseFloat(document.getElementById('poiLat').value),
-lng: parseFloat(document.getElementById('poiLng').value),
-dist_km: 0, cap_deg: 0, notes: 'Added by Guide in field'
-};
-if (!poi.title || isNaN(poi.lat)) return alert('Enter pin title and valid coordinates.');
-waypoints.push(poi);
-if (db) await db.from('map_pois').insert([poi]);
-renderRallyList();
-if (markerLayer) drawWaypoints();
-alert('Pin saved to live map!');
-}
-async function logGuideShift() {
-const log = {
-guide_name: document.getElementById('gdName').value || 'Guide',
-log_date: document.getElementById('gdDate').value || new Date().toISOString().slice(0,10),
-status: document.getElementById('gdStatus').value,
-hours_logged: parseFloat(document.getElementById('gdHours').value) || 0
-};
-if (db) await db.from('guide_logs').insert([log]);
-document.getElementById('guideLogList').insertAdjacentHTML('afterbegin',
-<div class="bg-slate-900 p-2 rounded flex justify-between"><span>${log.log_date} — <b>${log.guide_name}</b> (${log.status})</span><span>${log.hours_logged} hrs</span></div>
-);
-}
-async function loadSupabaseData() {
-if (!db) return;
-const { data: pois } = await db.from('map_pois').select('');
-if (pois && pois.length) { waypoints = pois; renderRallyList(); }
-const { data: photos } = await db.from('trip_photos').select('').order('created_at', { ascending: false }).limit(10);
-if (photos) photos.forEach(renderPhotoCard);
-}
+  <section id="c-waiver" class="hidden bg-slate-800/80 border border-slate-700 rounded-xl p-4 space-y-3 text-sm">
+    <h2 class="text-base font-bold text-orange-400">Emergency Medical &amp; NSW Waiver (s 5M)</h2>
+    <input id="wvName" type="text" placeholder="Rider Full Legal Name" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5" />
+    <input id="wvIce" type="text" placeholder="Emergency Contact Name &amp; Phone (Not on tour)" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5" />
+    <div class="grid grid-cols-2 gap-2">
