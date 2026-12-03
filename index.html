@@ -11,9 +11,11 @@
   <script src="https://tailwindcss.com"></script>
   <style>
     body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #0f172a; color: #f8fafc; }
-    #map { height: 380px; width: 100%; border-radius: 0.75rem; z-index: 1; }
-    .rally-card { border-left: 6px solid #f59e0b; }
+    #map { height: 430px; width: 100%; border-radius: 0.75rem; z-index: 1; }
+    .rally-card { border-left: 6px solid #f59e0b; transition: all 0.15s ease; }
     .tab-active { background: #ea580c; color: #fff; font-weight: 700; }
+    .leaflet-popup-content-wrapper { background: #0f172a; color: #f8fafc; border: 1px solid #334155; }
+    .leaflet-popup-tip { background: #0f172a; }
   </style>
 </head>
 <body class="pb-20">
@@ -29,10 +31,10 @@
   </div>
 </header>
 
-<div class="bg-amber-950/80 border-b border-amber-700/60 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+<div class="bg-amber-950/80 border-b border-amber-700/60 px-4 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
   <div class="flex items-center gap-2">
     <span class="inline-block w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse"></span>
-    <span><strong>NSW RFS Alert Radius:</strong> <span id="rfsRadiusLabel" class="text-amber-300 font-bold">50 km</span> &mdash; <span id="rfsStatus">Monitoring live feed...</span></span>
+    <span><strong>RFS Alert Radius:</strong> <span id="rfsRadiusLabel" class="text-amber-300 font-bold">50 km</span> &mdash; <span id="rfsStatus">Monitoring live feed...</span></span>
   </div>
   <div class="flex items-center gap-3">
     <input type="range" min="10" max="150" value="50" oninput="updateRfsRadius(this.value)" class="w-24 accent-orange-500" />
@@ -40,15 +42,16 @@
   </div>
 </div>
 
-<main id="clientSection" class="max-w-3xl mx-auto p-4 space-y-5">
+<main id="clientSection" class="max-w-3xl mx-auto p-4 space-y-4">
   <nav class="grid grid-cols-5 gap-1 bg-slate-800 p-1 rounded-xl text-xs text-center">
     <button onclick="showClientTab('book')" id="ct-book" class="py-2 rounded-lg tab-active">Book</button>
-    <button onclick="showClientTab('nav')" id="ct-nav" class="py-2 rounded-lg">Nav/Rally</button>
+    <button onclick="showClientTab('nav')" id="ct-nav" class="py-2 rounded-lg">Nav / Rally</button>
     <button onclick="showClientTab('check')" id="ct-check" class="py-2 rounded-lg">Scrutineer</button>
     <button onclick="showClientTab('waiver')" id="ct-waiver" class="py-2 rounded-lg">Waiver</button>
     <button onclick="showClientTab('photos')" id="ct-photos" class="py-2 rounded-lg">Photos</button>
   </nav>
 
+  <!-- TAB 1: BOOKING -->
   <section id="c-book" class="bg-slate-800/80 border border-slate-700 rounded-xl p-4 space-y-4">
     <h2 class="text-base font-bold text-orange-400">1. Reserve Your Spot ($550/day + GST)</h2>
     <div class="grid sm:grid-cols-2 gap-3 text-sm">
@@ -81,14 +84,12 @@
         <input id="bkRego" type="text" placeholder="Rego: ABC12 / Lic: 12345678" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5" />
       </div>
     </div>
-
     <div class="bg-slate-900/90 p-3 rounded-lg space-y-2 text-xs">
       <p class="font-bold text-slate-300">Optional Trip Upgrades:</p>
       <label class="flex items-center justify-between"><span class="flex items-center gap-2"><input type="checkbox" id="upgRoom" onchange="calcPrice()" class="accent-orange-500"> Private Single Pub/Hotel Room (+$95/night)</span><span class="text-slate-400">+$380</span></label>
       <label class="flex items-center justify-between"><span class="flex items-center gap-2"><input type="checkbox" id="upgBike" onchange="calcPrice()" class="accent-orange-500"> Adventure Rental Bike Fleet (+$220/day)</span><span class="text-slate-400">+$1,100</span></label>
       <label class="flex items-center justify-between"><span class="flex items-center gap-2"><input type="checkbox" id="upgSat" onchange="calcPrice()" class="accent-orange-500"> Garmin inReach Mini 2 Hire (+$15/day)</span><span class="text-slate-400">+$75</span></label>
     </div>
-
     <div class="flex items-center justify-between bg-slate-950 p-3 rounded-lg border border-slate-700">
       <div>
         <p class="text-xs text-slate-400">Estimated Total (inc. 10% GST)</p>
@@ -99,55 +100,47 @@
     <p id="bkFeedback" class="text-xs text-emerald-400 hidden"></p>
   </section>
 
-  <section id="c-nav" class="hidden space-y-4">
-    <div class="bg-slate-800/80 border border-slate-700 rounded-xl p-4 space-y-3">
+  <!-- TAB 2: UPGRADED MAPPING & RALLY NAVIGATION -->
+  <section id="c-nav" class="hidden space-y-3">
+    <div class="bg-slate-800/90 border border-slate-700 rounded-xl p-3.5 space-y-3">
+      <!-- Top Mode Bar -->
       <div class="flex flex-wrap justify-between items-center gap-2">
-        <h2 class="text-base font-bold text-orange-400">NSW SIX Maps &amp; Rally Roadbook</h2>
-        <div class="flex gap-2 text-xs">
-          <button onclick="toggleNavView('map')" id="btnMapMode" class="px-3 py-1.5 rounded bg-orange-600 font-bold">Top-Down Map</button>
-          <button onclick="toggleNavView('rally')" id="btnRallyMode" class="px-3 py-1.5 rounded bg-slate-700">Rally Scroll</button>
+        <div>
+          <h2 class="text-base font-bold text-orange-400">NSW SIX Maps &amp; Rally Nav</h2>
+          <p class="text-[11px] text-slate-400" id="gpsTelemetry">GPS Standby &bull; Tap Live GPS for speed &amp; heading</p>
+        </div>
+        <div class="flex gap-1.5 text-xs">
+          <button onclick="toggleNavView('map')" id="btnMapMode" class="px-3 py-1.5 rounded-lg bg-orange-600 font-bold">Map View</button>
+          <button onclick="toggleNavView('rally')" id="btnRallyMode" class="px-3 py-1.5 rounded-lg bg-slate-700 font-semibold">Rally Scroll</button>
         </div>
       </div>
 
-      <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-900 p-2.5 rounded-lg text-xs">
-        <label class="cursor-pointer bg-slate-700 hover:bg-slate-600 px-3 py-1.5 rounded font-semibold">
-          Upload Custom .GPX <input type="file" accept=".gpx" onchange="handleGpxUpload(event)" class="hidden" />
-        </label>
-        <span id="gpxStatus" class="text-slate-400">Loaded: Official Watagans&ndash;Turon Master Track</span>
-        <button onclick="downloadSampleGpx()" class="text-orange-400 underline font-semibold">Download Tour .GPX</button>
+      <!-- GPX & Layer Toolbar -->
+      <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-900 p-2 rounded-lg text-xs">
+        <div class="flex items-center gap-1.5">
+          <label class="cursor-pointer bg-slate-700 hover:bg-slate-600 px-2.5 py-1.5 rounded font-semibold">
+            Upload .GPX <input type="file" accept=".gpx" onchange="handleGpxUpload(event)" class="hidden" />
+          </label>
+          <button onclick="downloadSampleGpx()" class="bg-slate-800 hover:bg-slate-700 text-orange-400 px-2.5 py-1.5 rounded font-semibold">Save .GPX</button>
+        </div>
+        <div class="flex items-center gap-1">
+          <button onclick="setBaseLayer('topo')" id="lyr-topo" class="px-2 py-1 rounded bg-orange-600 font-bold">SIX Topo</button>
+          <button onclick="setBaseLayer('aerial')" id="lyr-aerial" class="px-2 py-1 rounded bg-slate-800">SIX Aerial</button>
+          <button onclick="setBaseLayer('otm')" id="lyr-otm" class="px-2 py-1 rounded bg-slate-800">OpenTopo</button>
+        </div>
       </div>
 
-      <div id="mapContainer">
-        <div id="map"></div>
-        <p class="text-[11px] text-slate-400 mt-1.5">Map Layer: NSW Spatial Services (SIX Maps) Topographic + OpenTopo fallback.</p>
-      </div>
-
-      <div id="rallyContainer" class="hidden space-y-3">
-        <div class="flex justify-between items-center bg-black p-3 rounded-lg border border-slate-700">
-          <div>
-            <p class="text-[10px] uppercase tracking-wider text-slate-400">Trip Odometer</p>
-            <p id="rallyOdo" class="text-2xl font-mono font-extrabold text-amber-400">0.0 km</p>
-          </div>
-          <div class="flex gap-2">
-            <button onclick="stepRally(-1)" class="bg-slate-800 px-3 py-2 rounded font-bold text-sm">Prev</button>
-            <button onclick="stepRally(1)" class="bg-amber-600 text-black px-4 py-2 rounded font-extrabold text-sm">Next WP</button>
+      <!-- MAP VIEW -->
+      <div id="mapContainer" class="space-y-2.5">
+        <div class="relative">
+          <div id="map"></div>
+          <!-- Floating Map Action Controls -->
+          <div class="absolute top-2.5 right-2.5 z-[400] flex flex-col gap-1.5 text-xs">
+            <button onclick="toggleLiveGps()" id="btnGpsTrack" class="bg-slate-900/95 hover:bg-slate-800 border border-slate-600 text-emerald-400 font-bold px-3 py-2 rounded-lg shadow-lg">GPS Live: OFF</button>
+            <button onclick="togglePinDropMode()" id="btnDropPin" class="bg-slate-900/95 hover:bg-slate-800 border border-slate-600 text-amber-300 font-bold px-3 py-2 rounded-lg shadow-lg">+ Tap Map to Pin</button>
+            <button onclick="fitRouteBounds()" class="bg-slate-900/95 hover:bg-slate-800 border border-slate-600 text-slate-200 font-semibold px-3 py-1.5 rounded-lg shadow-lg">Reset View</button>
           </div>
         </div>
-        <div id="rallyList" class="space-y-2 max-h-96 overflow-y-auto"></div>
-      </div>
-    </div>
-  </section>
 
-  <section id="c-check" class="hidden bg-slate-800/80 border border-slate-700 rounded-xl p-4 space-y-3">
-    <div class="flex justify-between items-center">
-      <h2 class="text-base font-bold text-orange-400">BYO Bike &amp; PPE Scrutineering</h2>
-      <span id="checkProgress" class="text-xs font-bold bg-slate-900 px-2.5 py-1 rounded text-amber-400">0 / 8 Ready</span>
-    </div>
-    <div id="checklistItems" class="space-y-2 text-sm"></div>
-  </section>
-
-  <section id="c-waiver" class="hidden bg-slate-800/80 border border-slate-700 rounded-xl p-4 space-y-3 text-sm">
-    <h2 class="text-base font-bold text-orange-400">Emergency Medical &amp; NSW Waiver (s 5M)</h2>
-    <input id="wvName" type="text" placeholder="Rider Full Legal Name" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5" />
-    <input id="wvIce" type="text" placeholder="Emergency Contact Name &amp; Phone (Not on tour)" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5" />
-    <div class="grid grid-cols-2 gap-2">
+        <!-- Inline Quick Pin Creator (Appears when user taps map in Pin Mode) -->
+        <div id="quickPinBox" class="hidden bg-slate-950 border border-amber-500/70 rounded-lg p-3 space-y-2 text-xs">
